@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Vocabulary Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #dbeafe, #f3e8ff);
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 600px;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+}
+
+h1 {
+    text-align: center;
+    color: #4f46e5;
+}
+
+.subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    font-weight: bold;
+    color: #444;
+}
+
+.progress-container {
+    background: #e5e7eb;
+    height: 10px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.progress {
+    background: #6366f1;
+    height: 100%;
+    width: 0%;
+    transition: 0.3s;
+}
+
+.question {
+    background: #f5f3ff;
+    padding: 25px;
+    border-radius: 15px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.question h2 {
+    color: #333;
+    font-size: 25px;
+}
+
+.question p {
+    color: #666;
+}
+
+.options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.option {
+    padding: 15px;
+    background: white;
+    border: 2px solid #c7d2fe;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.option:hover {
+    background: #eef2ff;
+    border-color: #6366f1;
+}
+
+.option.correct {
+    background: #dcfce7;
+    border-color: #22c55e;
+}
+
+.option.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+.option:disabled {
+    cursor: not-allowed;
+}
+
+.feedback {
+    text-align: center;
+    font-weight: bold;
+    margin: 20px 0;
+    min-height: 25px;
+}
+
+.next-btn, .restart-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    background: #6366f1;
+    color: white;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.next-btn:hover, .restart-btn:hover {
+    background: #4f46e5;
+}
+
+.hidden {
+    display: none;
+}
+
+.result {
+    text-align: center;
+    padding: 20px;
+}
+
+.result h2 {
+    color: #4f46e5;
+    font-size: 28px;
+}
+
+.result p {
+    font-size: 20px;
+    color: #333;
+}
+
+@media (max-width: 450px) {
+    .container {
+        padding: 20px;
+    }
+
+    .options {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📚 English Vocabulary Game</h1>
+    <p class="subtitle">Tebak arti kosakata bahasa Inggris!</p>
+
+    <div id="game">
+
+        <div class="info">
+            <span id="questionNumber">Soal 1/30</span>
+            <span id="score">Skor: 0</span>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <div class="question">
+            <p>Apa arti kata bahasa Inggris berikut?</p>
+            <h2 id="word">Apple</h2>
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="feedback" id="feedback"></div>
+
+        <button class="next-btn hidden" id="nextButton" onclick="nextQuestion()">
+            Soal Berikutnya →
+        </button>
+
+    </div>
+
+    <div class="result hidden" id="result">
+        <h2>🎉 Permainan Selesai!</h2>
+        <p id="finalScore"></p>
+        <p id="message"></p>
+        <button class="restart-btn" onclick="restartGame()">
+            Main Lagi 🔄
+        </button>
+    </div>
+
+</div>
+
+<script>
+
+// Daftar 30 kosakata bahasa Inggris
+const vocabulary = [
+    { word: "Apple", meaning: "Apel" },
+    { word: "Book", meaning: "Buku" },
+    { word: "School", meaning: "Sekolah" },
+    { word: "House", meaning: "Rumah" },
+    { word: "Water", meaning: "Air" },
+    { word: "Beautiful", meaning: "Cantik" },
+    { word: "Happy", meaning: "Bahagia" },
+    { word: "Sad", meaning: "Sedih" },
+    { word: "Friend", meaning: "Teman" },
+    { word: "Teacher", meaning: "Guru" },
+    { word: "Student", meaning: "Siswa" },
+    { word: "Chair", meaning: "Kursi" },
+    { word: "Table", meaning: "Meja" },
+    { word: "Window", meaning: "Jendela" },
+    { word: "Door", meaning: "Pintu" },
+    { word: "Family", meaning: "Keluarga" },
+    { word: "Mother", meaning: "Ibu" },
+    { word: "Father", meaning: "Ayah" },
+    { word: "Morning", meaning: "Pagi" },
+    { word: "Night", meaning: "Malam" },
+    { word: "Food", meaning: "Makanan" },
+    { word: "Drink", meaning: "Minuman" },
+    { word: "Animal", meaning: "Hewan" },
+    { word: "Cat", meaning: "Kucing" },
+    { word: "Dog", meaning: "Anjing" },
+    { word: "Sun", meaning: "Matahari" },
+    { word: "Moon", meaning: "Bulan" },
+    { word: "Flower", meaning: "Bunga" },
+    { word: "Garden", meaning: "Taman" },
+    { word: "Computer", meaning: "Komputer" }
+];
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+// Mengacak urutan array
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+// Memulai permainan
+function startGame() {
+    questions = shuffle([...vocabulary]);
+    currentQuestion = 0;
+    score = 0;
+
+    document.getElementById("game").classList.remove("hidden");
+    document.getElementById("result").classList.add("hidden");
+
+    showQuestion();
+}
+
+// Menampilkan soal
+function showQuestion() {
+    answered = false;
+
+    const question = questions[currentQuestion];
+
+    document.getElementById("questionNumber").textContent =
+        `Soal ${currentQuestion + 1}/${questions.length}`;
+
+    document.getElementById("score").textContent =
+        `Skor: ${score}`;
+
+    document.getElementById("progress").style.width =
+        `${((currentQuestion) / questions.length) * 100}%`;
+
+    document.getElementById("word").textContent = question.word;
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("nextButton").classList.add("hidden");
+
+    // Mengambil jawaban salah
+    let wrongAnswers = vocabulary
+        .filter(item => item.meaning !== question.meaning)
+        .map(item => item.meaning);
+
+    wrongAnswers = shuffle(wrongAnswers).slice(0, 3);
+
+    // Menggabungkan jawaban benar dan salah
+    let options = shuffle([
+        question.meaning,
+        ...wrongAnswers
+    ]);
+
+    const optionsContainer = document.getElementById("options");
+    optionsContainer.innerHTML = "";
+
+    options.forEach(option => {
+        const button = document.createElement("button");
+
+        button.textContent = option;
+        button.className = "option";
+
+        button.onclick = function() {
+            checkAnswer(button, option, question.meaning);
+        };
+
+        optionsContainer.appendChild(button);
+    });
+}
+
+// Memeriksa jawaban
+function checkAnswer(button, selected, correctAnswer) {
+    if (answered) return;
+
+    answered = true;
+
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(btn => {
+        btn.disabled = true;
+
+        if (btn.textContent === correctAnswer) {
+            btn.classList.add("correct");
+        }
+    });
+
+    if (selected === correctAnswer) {
+        score += 10;
+
+        document.getElementById("feedback").textContent =
+            "✅ Jawaban benar! +10 poin";
+
+        document.getElementById("feedback").style.color = "#16a34a";
+    } else {
+        button.classList.add("wrong");
+
+        document.getElementById("feedback").textContent =
+            "❌ Jawaban salah! Jawaban yang benar: " + correctAnswer;
+
+        document.getElementById("feedback").style.color = "#dc2626";
+    }
+
+    document.getElementById("score").textContent =
+        "Skor: " + score;
+
+    document.getElementById("nextButton").classList.remove("hidden");
+
+    if (currentQuestion === questions.length - 1) {
+        document.getElementById("nextButton").textContent =
+            "Lihat Hasil 🏆";
+    } else {
+        document.getElementById("nextButton").textContent =
+            "Soal Berikutnya →";
+    }
+}
+
+// Berpindah ke soal berikutnya
+function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+        showQuestion();
+    } else {
+        showResult();
+    }
+}
+
+// Menampilkan hasil akhir
+function showResult() {
+    document.getElementById("game").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    document.getElementById("progress").style.width = "100%";
+
+    document.getElementById("finalScore").textContent =
+        `Skor kamu: ${score} dari ${vocabulary.length * 10}`;
+
+    let message = "";
+
+    if (score >= 250) {
+        message = "Hebat sekali! Kamu sangat menguasai kosakata! 🌟";
+    } else if (score >= 150) {
+        message = "Bagus! Terus tingkatkan kemampuan bahasa Inggris! 👍";
+    } else {
+        message = "Tetap semangat belajar, coba main lagi! 💪";
+    }
+
+    document.getElementById("message").textContent = message;
+}
+
+// Mengulang permainan
+function restartGame() {
+    startGame();
+}
+
+// Menjalankan game pertama kali
+startGame();
+
+</script>
+
+</body>
+</html>
